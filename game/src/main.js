@@ -106,7 +106,7 @@ let screen = 'menu'; // menu | flying | paused | over
 let mission = null;
 let autopilot = { active: false };
 let crashTimer = 0;
-let menuTime = 0;
+let menuTime = 6; // start the title orbit at a front-quarter view of the plane
 let framesRendered = 0;
 let shotScene = parseShotScene();
 
@@ -125,8 +125,9 @@ function setPlaneVisibility() {
     part.visible = !cockpit;
   });
   cockpitPanel.visible = cockpit;
-  prop.visible = true;
-  // The solid blades would fill the windscreen; the translucent disc stays.
+  // In the cockpit the whole prop would fill the windscreen; hide it there.
+  // The translucent disc still reads as a spinning prop from outside.
+  prop.visible = !cockpit;
   const blades = planeModel.userData.blades ?? [];
   blades.forEach((b) => {
     b.visible = !cockpit;
@@ -223,9 +224,9 @@ function animate() {
     // Slow orbit around the parked plane.
     const a = menuTime * 0.12;
     camera.position.set(
-      parked.pos.x + Math.sin(a) * 24,
-      parked.pos.y + 7 + Math.sin(menuTime * 0.3) * 1.5,
-      parked.pos.z + Math.cos(a) * 24,
+      parked.pos.x + Math.sin(a) * 17,
+      parked.pos.y + 6.5 + Math.sin(menuTime * 0.3) * 1.2,
+      parked.pos.z + Math.cos(a) * 17,
     );
     camera.lookAt(parked.pos.x, parked.pos.y + 1, parked.pos.z);
     syncPlaneModel(planeModel, parked, dt, t);
@@ -382,6 +383,8 @@ function flyFrame(dt, t) {
     mission: mission.id,
     phase: mission.phase,
     score: mission.score,
+    ringsPassed: mission.ringsPassed,
+    gatesPassed: mission.gatesPassed,
     speed: Math.round(state.speed),
     fuel: Math.round(state.fuel),
   };
