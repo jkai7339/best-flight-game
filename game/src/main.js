@@ -204,12 +204,14 @@ document.getElementById('end-menu').addEventListener('click', () => {
 const clock = new THREE.Clock();
 let prevPos = new THREE.Vector3();
 let exhaustAccumulator = 0;
+let physicsTime = 0; // accumulated clamped dt: the game's own clock
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
   framesRendered++;
+  physicsTime += dt;
 
   input.poll(dt);
 
@@ -387,6 +389,12 @@ function flyFrame(dt, t) {
     gatesPassed: mission.gatesPassed,
     speed: Math.round(state.speed),
     alt: Math.round(state.pos.y),
+    pitch: Math.round(state.pitch * 1000) / 1000,
+    roll: Math.round(state.roll * 1000) / 1000,
+    heading: Math.round(state.heading * 1000) / 1000,
+    throttle: Math.round(state.throttle * 100) / 100,
+    ap: autopilot.active,
+    ptime: Math.round(physicsTime * 10) / 10,
     time: Math.round(t * 10) / 10,
     fuel: Math.round(state.fuel),
   };

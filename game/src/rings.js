@@ -61,12 +61,13 @@ export function buildRingSet(waypoints, radius = RING_RADIUS) {
     });
     const disc = new THREE.Mesh(discGeo, discMat);
     ring.add(disc);
-    // Face the ring along the course direction.
+    // Face the ring along the course direction: position first, then lookAt,
+    // so the ring's +Z (its face normal) points down the course.
     const next = waypoints[Math.min(i + 1, waypoints.length - 1)];
     const prev = waypoints[Math.max(i - 1, 0)];
     const dir = new THREE.Vector3(next.x - prev.x, 0, next.z - prev.z).normalize();
-    ring.lookAt(pos.clone().add(dir));
     ring.position.copy(pos);
+    ring.lookAt(pos.clone().add(dir));
     ring.userData = { index: i, mat, discMat, torus, disc, passed: false, baseY: pos.y };
     group.add(ring);
     rings.push(ring);
