@@ -38,9 +38,9 @@ export function createHUD() {
     drawAttitude(state) {
       const g = this.attitudeCtx;
       const w = 200;
-      const h = 200;
+      const h = 224;
       const cx = w / 2;
-      const cy = h / 2;
+      const cy = 100;
       const r = 88;
       g.clearRect(0, 0, w, h);
       g.save();
@@ -96,7 +96,7 @@ export function createHUD() {
       g.fillStyle = vs < -6 ? '#ff6a55' : '#dfe8f0';
       g.font = 'bold 17px monospace';
       g.textAlign = 'center';
-      g.fillText(`V/S ${vs >= 0 ? '+' : ''}${vs.toFixed(0)} m/s`, cx, h - 6);
+      g.fillText(`V/S ${vs >= 0 ? '+' : ''}${vs.toFixed(0)} m/s`, cx, h - 10);
     },
 
     drawCompass(state) {

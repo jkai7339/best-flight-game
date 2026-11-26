@@ -76,25 +76,37 @@ function buildPlaneModel() {
   finTip.position.set(0, 1.75, -3.9);
   group.add(finTip);
 
-  // Propeller: hub + two blades, spins around the forward axis.
+  // Propeller: hub + two blades, spins around the forward axis. The blades
+  // are hidden in cockpit view (they would fill the windscreen); a faint
+  // translucent disc reads as the spinning prop instead.
   const prop = new THREE.Group();
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.5, 10), dark);
   hub.rotation.x = Math.PI / 2;
   prop.add(hub);
   const bladeGeo = new THREE.BoxGeometry(0.34, 2.5, 0.12);
+  const blades = [];
   for (const angle of [0, Math.PI]) {
     const blade = new THREE.Mesh(bladeGeo, dark);
     blade.rotation.z = angle;
-    blade.position.set(Math.sin(angle) * 0, Math.cos(angle) * 0, 0);
-    blade.position.y = 0;
+    blade.position.y = angle === 0 ? 1.1 : -1.1;
     prop.add(blade);
+    blades.push(blade);
   }
-  // Blades extend up/down from the hub: offset each blade's centre.
-  prop.children[1].position.y = 1.1;
-  prop.children[2].position.y = -1.1;
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(2.6, 24),
+    new THREE.MeshBasicMaterial({
+      color: 0x222222,
+      transparent: true,
+      opacity: 0.1,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  prop.add(disc);
   prop.position.set(0, 0, 3.55);
   group.add(prop);
   group.userData.prop = prop;
+  group.userData.blades = blades;
 
   // Fixed landing gear: two mains and a tail wheel.
   const gearMat = dark;

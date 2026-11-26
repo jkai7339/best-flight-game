@@ -51,6 +51,11 @@ const sunDir = new THREE.Vector3(0.45, 0.55, 0.35).normalize();
 const sun = new THREE.DirectionalLight(0xfff2c8, 1.7);
 sun.position.copy(sunDir).multiplyScalar(1000);
 scene.add(sun);
+// A soft fill from the opposite side, so the plane never reads black
+// against the valley when the sun is behind it.
+const fill = new THREE.DirectionalLight(0xdfeaf5, 0.55);
+fill.position.set(-400, 300, -600);
+scene.add(fill);
 scene.add(new THREE.HemisphereLight(0xbfd9ff, 0x6b7a4a, 0.95));
 
 scene.add(buildSkyDome());
@@ -105,10 +110,11 @@ let menuTime = 0;
 let framesRendered = 0;
 let shotScene = parseShotScene();
 
-// The menu's parked showpiece: the plane sitting on the apron.
+// The menu's parked showpiece: the plane sitting on the runway threshold,
+// valley behind it, so the title screen shows the whole aeroplane.
 const parked = createAircraftState();
-parked.pos.set(WORLD.airfield.x - 60, WORLD.airfieldElevation + 1.6, WORLD.airfield.z + 130);
-parked.heading = 2.2;
+parked.pos.set(WORLD.airfield.x - 320, WORLD.airfieldElevation + 1.6, WORLD.airfield.z);
+parked.heading = 1.15;
 parked.speed = 0;
 parked.throttle = 0;
 let displayedState = parked;
@@ -120,6 +126,11 @@ function setPlaneVisibility() {
   });
   cockpitPanel.visible = cockpit;
   prop.visible = true;
+  // The solid blades would fill the windscreen; the translucent disc stays.
+  const blades = planeModel.userData.blades ?? [];
+  blades.forEach((b) => {
+    b.visible = !cockpit;
+  });
 }
 
 function startMission(missionId) {
@@ -171,7 +182,6 @@ if (shotScene && shotScene !== 'menu') {
   autopilot = poseScene(shotScene, mission, cameraRig);
   applyRingHighlights(mission);
   setPlaneVisibility();
-  hud.log(`Scene ${shotScene} posed for the camera.`);
 } else {
   hud.showMenu(loadBest(), startMission);
 }
@@ -213,9 +223,9 @@ function animate() {
     // Slow orbit around the parked plane.
     const a = menuTime * 0.12;
     camera.position.set(
-      parked.pos.x + Math.sin(a) * 20,
-      parked.pos.y + 6 + Math.sin(menuTime * 0.3) * 1.5,
-      parked.pos.z + Math.cos(a) * 20,
+      parked.pos.x + Math.sin(a) * 24,
+      parked.pos.y + 7 + Math.sin(menuTime * 0.3) * 1.5,
+      parked.pos.z + Math.cos(a) * 24,
     );
     camera.lookAt(parked.pos.x, parked.pos.y + 1, parked.pos.z);
     syncPlaneModel(planeModel, parked, dt, t);
@@ -338,12 +348,13 @@ function flyFrame(dt, t) {
     }
   }
 
-  // Exhaust puffs at high throttle.
+  // Exhaust puffs at high throttle. They keep 95% of the plane's velocity,
+  // so they trail gently off the tail instead of sweeping past the camera.
   exhaustAccumulator += dt;
-  if (state.engineOn && state.throttle > 0.6 && exhaustAccumulator > 0.09) {
+  if (state.engineOn && state.throttle > 0.75 && exhaustAccumulator > 0.12) {
     exhaustAccumulator = 0;
     const exhaust = new THREE.Vector3(-0.9, -0.3, -2.2).applyMatrix4(planeModel.matrixWorld);
-    particles.spawn(exhaust, new THREE.Vector3(0, 0.4, 0), 0.8, 0x9aa0a6, 1.5);
+    particles.spawn(exhaust, state.vel.clone().multiplyScalar(0.95), 0.45, 0x9aa0a6, 0.8);
   }
 
   // Camera, model, instruments, world life.

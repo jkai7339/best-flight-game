@@ -54,8 +54,10 @@ export function buildClouds() {
     color: 0xffffff,
     roughness: 1,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.92,
     flatShading: true,
+    emissive: 0xffffff,
+    emissiveIntensity: 0.45,
   });
   const clouds = [];
   for (let i = 0; i < 34; i++) {

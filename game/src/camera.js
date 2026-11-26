@@ -10,8 +10,8 @@ import { forwardVector } from './aircraft.js';
 export function createCameraRig(camera) {
   const rig = {
     mode: 'chase', // 'chase' | 'cockpit'
-    chaseDistance: 13,
-    chaseHeight: 3.2,
+    chaseDistance: 10.5,
+    chaseHeight: 2.8,
     smoothedPos: new THREE.Vector3(0, 100, 0),
     smoothedLook: new THREE.Vector3(),
     initialised: false,

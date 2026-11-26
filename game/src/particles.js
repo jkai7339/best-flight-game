@@ -5,16 +5,30 @@ import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
 
 export function createParticleSystem(scene, max = 400) {
+  // Round soft sprites, so puffs read as smoke, not as squares.
+  const spriteCanvas = document.createElement('canvas');
+  spriteCanvas.width = 64;
+  spriteCanvas.height = 64;
+  const sg = spriteCanvas.getContext('2d');
+  const grad = sg.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.6, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  sg.fillStyle = grad;
+  sg.fillRect(0, 0, 64, 64);
+  const sprite = new THREE.CanvasTexture(spriteCanvas);
+
   const geo = new THREE.BufferGeometry();
   const positions = new Float32Array(max * 3);
   const colours = new Float32Array(max * 3);
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   const mat = new THREE.PointsMaterial({
-    size: 2.2,
+    size: 1.6,
+    map: sprite,
     vertexColors: true,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.8,
     depthWrite: false,
     sizeAttenuation: true,
   });

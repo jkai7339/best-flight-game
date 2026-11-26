@@ -22,8 +22,9 @@ export function poseScene(scene, mission, cameraRig) {
   const autopilot = { active: false };
 
   if (scene === 'rings') {
-    // Mid-course on the Ring Run, ring 4 ahead, valley walls on both sides.
-    state.pos.set(-520, heightAt(-520, -700) + 120, -700);
+    // Mid-course on the Ring Run, ring 4 ahead and off to the right, so the
+    // plane never hides it: valley walls on both sides.
+    state.pos.set(-565, heightAt(-565, -700) + 120, -700);
     state.heading = 0.14; // roughly +Z, up the valley toward ring 4
     state.pitch = 0.02;
     state.roll = 0.06;
@@ -40,8 +41,8 @@ export function poseScene(scene, mission, cameraRig) {
     autopilot.targetHeading = state.heading;
     autopilot.targetPitch = 0.02;
   } else if (scene === 'landing') {
-    // On final for runway 09, gear down, the strip dead ahead.
-    state.pos.set(WORLD.airfield.x - 900, WORLD.airfieldElevation + 95, WORLD.airfield.z + 12);
+    // On short final for runway 09, gear down, the strip filling the view.
+    state.pos.set(WORLD.airfield.x - 480, WORLD.airfieldElevation + 55, WORLD.airfield.z + 8);
     state.heading = Math.PI / 2;
     state.pitch = -0.06;
     state.roll = 0;
