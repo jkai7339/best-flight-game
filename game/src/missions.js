@@ -2,7 +2,6 @@
 // One job: hold the objective list, the clock, the score and the end state
 // for the mission the pilot picked; the flight model stays in aircraft.js.
 
-import * as THREE from 'three';
 import { MISSIONS, WORLD } from './config.js';
 import { RING_COURSE, GATE_COURSE, buildRingSet, updateRingHighlights, resetRings } from './rings.js';
 import { createAircraftState } from './aircraft.js';

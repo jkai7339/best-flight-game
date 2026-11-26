@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { PLANE, COLOURS } from './config.js';
-import { clamp, wrapAngle } from './rng.js';
+import { clamp } from './rng.js';
 import { heightAt, overRunway, riverX } from './terrain.js';
 import { WORLD } from './config.js';
 
@@ -334,12 +334,8 @@ export function stepFlight(state, ctrl, dt) {
   state.flapAmount += (state.flapTarget - state.flapAmount) * Math.min(1, dt * 2);
 
   // --- Ground, water and world edge ----------------------------------------
-  const clamped = { x: state.pos.x, z: state.pos.z };
-  const c = { x: clamp(state.pos.x, -WORLD.half + 40, WORLD.half - 40), z: clamp(state.pos.z, -WORLD.half + 40, WORLD.half - 40) };
-  clamped.x = c.x;
-  clamped.z = c.z;
-  state.pos.x = clamped.x;
-  state.pos.z = clamped.z;
+  state.pos.x = clamp(state.pos.x, -WORLD.half + 40, WORLD.half - 40);
+  state.pos.z = clamp(state.pos.z, -WORLD.half + 40, WORLD.half - 40);
 
   const groundY = heightAt(state.pos.x, state.pos.z);
   const wheelY = state.pos.y - PLANE.gearHeight;

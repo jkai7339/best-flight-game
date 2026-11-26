@@ -2,7 +2,7 @@
 // One job: draw the instruments and the mission panels from the flight state,
 // and own the menu / pause / end overlays the pilot clicks through.
 
-import { headingDeg, radToDeg, clamp } from './rng.js';
+import { headingDeg, clamp } from './rng.js';
 import { formatClock, missionObjectiveText } from './missions.js';
 import { heightAt } from './terrain.js';
 

@@ -3,8 +3,8 @@
 // one is next, and whether the plane just passed through it.
 
 import * as THREE from 'three';
-import { COLOURS, WORLD } from './config.js';
-import { heightAt, riverX } from './terrain.js';
+import { COLOURS } from './config.js';
+import { heightAt } from './terrain.js';
 import { clamp } from './rng.js';
 
 // Waypoints for the Ring Run course: down the river valley, over the ridge,

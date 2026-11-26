@@ -3,7 +3,7 @@
 // paused, over), and call every other module in the right order each frame.
 
 import * as THREE from 'three';
-import { WORLD, MISSIONS } from './config.js';
+import { WORLD } from './config.js';
 import {
   buildTerrainMesh,
   buildRiverMesh,

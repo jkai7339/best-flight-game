@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { WORLD } from './config.js';
-import { mulberry32, clamp } from './rng.js';
+import { mulberry32 } from './rng.js';
 import { SEED, heightAt } from './terrain.js';
 
 export function buildSkyDome() {
