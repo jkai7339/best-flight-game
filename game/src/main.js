@@ -308,7 +308,7 @@ function flyFrame(dt, t) {
     throttle: input.throttle,
     brake: input.brake,
   };
-  if (!auto) state.throttle = input.throttle;
+  state.throttle = ctrl.throttle;
 
   const flightEvent = stepFlight(state, ctrl, dt);
   updateMission(mission, flightEvent, dt);

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Courier — Ridge Run</title>
+<link rel="stylesheet" href="./src/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game" aria-label="Sky Courier: a bush-plane flight game. Fly through rings and land on the runway."></canvas>
+
+<!-- ============ In-flight HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="hud-top-left" class="panel">
+    <div id="hud-mission">Ring Run</div>
+    <div id="hud-objective">Rings 0/10</div>
+    <div class="hud-row"><span>TIME <b id="hud-timer">6:00</b></span><span>SCORE <b id="hud-score">0</b></span></div>
+    <div class="hud-row"><span>VIEW <b id="hud-camera">CHASE</b></span></div>
+  </div>
+
+  <div id="hud-top-right" class="panel">
+    <div class="bar-row"><span>FUEL</span><div class="bar"><div id="fuel-fill" class="fill fuel"></div></div><b id="fuel-text">100%</b></div>
+    <div class="bar-row"><span>DMG</span><div class="bar"><div id="damage-fill" class="fill damage"></div></div><b id="damage-text">0%</b></div>
+  </div>
+
+  <div id="hud-warnings" class="hidden"></div>
+  <div id="crosshair"></div>
+  <div id="message-feed"></div>
+
+  <canvas id="speed-canvas" width="96" height="280"></canvas>
+  <canvas id="alt-canvas" width="96" height="280"></canvas>
+
+  <div id="hud-bottom-center">
+    <canvas id="compass-canvas" width="460" height="44"></canvas>
+    <canvas id="attitude-canvas" width="200" height="224"></canvas>
+  </div>
+
+  <div id="hud-bottom-right" class="panel">
+    <div id="throttle-wrap">
+      <div class="bar vertical"><div id="throttle-fill" class="fill throttle"></div></div>
+      <div class="throttle-label">THR<br><b id="throttle-text">70%</b></div>
+    </div>
+    <div id="lamps">
+      <div class="lamp" id="lamp-gear">GEAR</div>
+      <div class="lamp" id="lamp-flaps">FLAPS</div>
+      <div class="lamp" id="lamp-stall">STALL</div>
+      <div class="lamp" id="lamp-fuel">FUEL</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Title / mission select ============ -->
+<div id="menu-screen">
+  <div class="menu-inner">
+    <h1>SKY COURIER</h1>
+    <p class="subtitle">Ridge Run &middot; a bush-plane courier in the river valley</p>
+    <div class="mission-cards">
+      <button class="mission-card" data-mission="rings">
+        <span class="mission-name">Ring Run</span>
+        <span class="mission-desc">Thread ten sky rings down the river valley and back onto final. Beat the 6:00 clock.</span>
+        <span class="mission-best"></span>
+      </button>
+      <button class="mission-card" data-mission="courier">
+        <span class="mission-name">Courier Run</span>
+        <span class="mission-desc">Carry the mail through four canyon gates, then set her down on runway 09.</span>
+        <span class="mission-best"></span>
+      </button>
+      <button class="mission-card" data-mission="landing">
+        <span class="mission-name">Bush Landing</span>
+        <span class="mission-desc">Three approaches, one strip. Grease the touchdown and hold the centreline.</span>
+        <span class="mission-best"></span>
+      </button>
+    </div>
+    <div class="controls-card">
+      <b>FLY IT</b>
+      <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> pitch &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> / <kbd>A</kbd><kbd>D</kbd> bank &nbsp; <kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle &nbsp; <kbd>Q</kbd><kbd>E</kbd> rudder</span>
+      <span>Mouse: hold and drag to steer &middot; wheel trims throttle</span>
+      <span><kbd>G</kbd> gear &nbsp; <kbd>F</kbd> flaps &nbsp; <kbd>C</kbd> cockpit view &nbsp; <kbd>B</kbd> brake &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>M</kbd> sound</span>
+      <span class="tip">Throttle and turn discipline pay: full power burns fuel fast, and a hard bank bleeds speed. A slow wing stalls — keep her flying.</span>
+    </div>
+    <p class="credit">An original game. No network, no accounts, no copied anything — just you, the valley, and the mail.</p>
+  </div>
+</div>
+
+<!-- ============ Debrief ============ -->
+<div id="end-screen" class="hidden">
+  <div class="menu-inner">
+    <h1 id="end-title">Sortie Complete</h1>
+    <p id="end-reason" class="subtitle"></p>
+    <div class="end-score">SCORE <b id="end-score">0</b></div>
+    <div id="end-log" class="end-log"></div>
+    <div class="end-buttons">
+      <button id="end-again" class="btn">Fly it again</button>
+      <button id="end-menu" class="btn secondary">Mission select</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Pause ============ -->
+<div id="pause-screen" class="hidden">
+  <div class="menu-inner">
+    <h1>Paused</h1>
+    <p class="subtitle">The valley waits. The fuel does not.</p>
+    <div class="end-buttons">
+      <button id="pause-resume" class="btn">Resume flying</button>
+      <button id="pause-menu" class="btn secondary">Mission select</button>
+    </div>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

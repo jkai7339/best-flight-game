@@ -42,21 +42,22 @@ export function poseScene(scene, mission, cameraRig) {
     autopilot.targetHeading = state.heading;
     autopilot.targetPitch = 0;
   } else if (scene === 'landing') {
-    // On short final for runway 09, gear down, the strip filling the view.
-    state.pos.set(WORLD.airfield.x - 480, WORLD.airfieldElevation + 55, WORLD.airfield.z + 8);
+    // On final for runway 09, gear down, the strip filling the view.
+    // A slow approach: 45 m/s, 45 m up, 600 m before the threshold.
+    state.pos.set(WORLD.airfield.x - 600, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
     state.heading = Math.PI / 2;
-    state.pitch = -0.075;
+    state.pitch = -0.07;
     state.roll = 0;
-    state.speed = 58;
-    state.vel.set(58, -4.5, 0);
-    state.throttle = 0.42;
+    state.speed = 45;
+    state.vel.set(45, -3.2, 0);
+    state.throttle = 0.3;
     state.gearDown = true;
     state.flapTarget = 1;
     state.flapAmount = 1;
     state.fuel = 64;
     autopilot.active = true;
     autopilot.targetHeading = Math.PI / 2;
-    autopilot.targetPitch = -0.075;
+    autopilot.targetPitch = -0.07;
   } else if (scene === 'cockpit') {
     // Cockpit view, level over the river with a gate ahead.
     state.pos.set(-420, heightAt(-420, -1050) + 110, -1050);
@@ -81,6 +82,8 @@ export function poseScene(scene, mission, cameraRig) {
 }
 
 // The autopilot's hands: proportional nudges toward the posed attitude.
+// Once the wheels are down it stands on the brakes, so the rollout stops
+// on the strip.
 export function autopilotControls(autopilot, state) {
   if (!autopilot.active) return null;
   const headingErr = wrapAngle(autopilot.targetHeading - state.heading);
@@ -92,6 +95,6 @@ export function autopilotControls(autopilot, state) {
     aileron: THREE.MathUtils.clamp((rollTarget - state.roll) * 2.5, -0.5, 0.5),
     rudder: 0,
     throttle: state.throttle,
-    brake: false,
+    brake: state.onGround,
   };
 }

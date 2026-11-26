@@ -349,6 +349,26 @@ export function stepFlight(state, ctrl, dt) {
     const onStrip = overRunway(state.pos.x, state.pos.z);
     const vImpact = -state.vspeed;
     const gentle = vImpact < 4.5 && Math.abs(state.roll) < 0.3 && Math.abs(state.pitch) < 0.25;
+
+    // Already rolling out (including past the strip's end, onto the grass):
+    // stay on the ground and keep decelerating, no new drama.
+    if (state.onGround) {
+      state.pos.y = groundY + PLANE.gearHeight;
+      state.pitch = 0;
+      state.roll = 0;
+      state.vel.y = 0;
+      const braking = ctrl.brake ? 9 : 2.2;
+      speed = Math.max(0, speed - braking * dt);
+      state.speed = speed;
+      state.vel.copy(f).multiplyScalar(speed);
+      state.vel.y = 0;
+      if (speed < 2) {
+        state.landed = true;
+        return { type: 'landed', speed, centreline: Math.abs(state.pos.z - WORLD.airfield.z) };
+      }
+      return null;
+    }
+
     if (onStrip && state.gearDown && gentle) {
       // Touchdown on the runway: roll out.
       state.onGround = true;
@@ -371,9 +391,25 @@ export function stepFlight(state, ctrl, dt) {
       state.crashed = true;
       return { type: 'crashed', reason: 'ditched in the river' };
     }
-    if (vImpact > 7 || speed > 55 || !state.gearDown) {
+    if (vImpact > 7 || !state.gearDown) {
       state.crashed = true;
       return { type: 'crashed', reason: vImpact > 7 ? 'hit the ground too hard' : 'belly landing at speed' };
+    }
+    if (onStrip && state.gearDown) {
+      // Fast or firm arrival on the strip: it holds together, barely.
+      state.damage += 22;
+      state.pos.y = groundY + PLANE.gearHeight + 1.2;
+      state.vel.y = Math.abs(state.vspeed) * 0.25;
+      state.speed = Math.max(0, speed * 0.6);
+      if (state.damage >= PLANE.maxDamage) {
+        state.crashed = true;
+        return { type: 'crashed', reason: 'airframe gave out after a hard runway arrival' };
+      }
+      return { type: 'rough-landing', damage: state.damage };
+    }
+    if (speed > 55) {
+      state.crashed = true;
+      return { type: 'crashed', reason: 'hit the ground at speed' };
     }
     // A rough but survivable field landing: damage and a bounce.
     state.damage += 18;
