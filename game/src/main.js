@@ -386,6 +386,8 @@ function flyFrame(dt, t) {
     ringsPassed: mission.ringsPassed,
     gatesPassed: mission.gatesPassed,
     speed: Math.round(state.speed),
+    alt: Math.round(state.pos.y),
+    time: Math.round(t * 10) / 10,
     fuel: Math.round(state.fuel),
   };
 }
