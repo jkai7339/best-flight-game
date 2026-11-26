@@ -43,8 +43,10 @@ export function poseScene(scene, mission, cameraRig) {
     autopilot.targetPitch = 0;
   } else if (scene === 'landing') {
     // On final for runway 09, gear down, the strip filling the view.
-    // A slow approach: 45 m/s, 45 m up, 600 m before the threshold.
-    state.pos.set(WORLD.airfield.x - 600, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
+    // A slow approach: 45 m/s, 45 m up, just past the threshold — posed over
+    // the flat bowl (ground here really is 55 m; west of it the valley floor
+    // rises and a lower pose would start underground).
+    state.pos.set(WORLD.airfield.x - 340, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
     state.heading = Math.PI / 2;
     state.pitch = -0.07;
     state.roll = 0;
