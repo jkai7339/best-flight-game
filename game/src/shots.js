@@ -48,7 +48,7 @@ export function poseScene(scene, mission, cameraRig) {
     // rises and a lower pose would start underground). The autopilot holds
     // 45 m/s on the throttle, so the touchdown is gentle and the rollout
     // fits on the strip.
-    state.pos.set(WORLD.airfield.x - 300, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
+    state.pos.set(WORLD.airfield.x - 350, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
     state.heading = Math.PI / 2;
     state.pitch = -0.085;
     state.roll = 0;
@@ -96,9 +96,13 @@ export function autopilotControls(autopilot, state) {
   // bank left (negative roll).
   const rollTarget = THREE.MathUtils.clamp(-headingErr * 1.2, -0.5, 0.5);
   // Hold the approach speed when one is set, so the touchdown stays gentle.
-  const throttle = autopilot.targetSpeed
-    ? THREE.MathUtils.clamp(0.3 + (autopilot.targetSpeed - state.speed) * 0.04, 0, 0.6)
-    : state.throttle;
+  // On the ground the throttle closes: the rollout is for the brakes, not
+  // for holding speed.
+  const throttle = state.onGround
+    ? 0
+    : autopilot.targetSpeed
+      ? THREE.MathUtils.clamp(0.3 + (autopilot.targetSpeed - state.speed) * 0.04, 0, 0.6)
+      : state.throttle;
   return {
     elevator: THREE.MathUtils.clamp((autopilot.targetPitch - state.pitch) * 3, -0.4, 0.4),
     aileron: THREE.MathUtils.clamp((rollTarget - state.roll) * 2.5, -0.5, 0.5),

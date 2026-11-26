@@ -387,6 +387,7 @@ function flyFrame(dt, t) {
     score: mission.score,
     ringsPassed: mission.ringsPassed,
     gatesPassed: mission.gatesPassed,
+    attemptsLeft: mission.attemptsLeft,
     speed: Math.round(state.speed),
     alt: Math.round(state.pos.y),
     pitch: Math.round(state.pitch * 1000) / 1000,
