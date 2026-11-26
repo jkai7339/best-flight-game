@@ -45,13 +45,15 @@ export function poseScene(scene, mission, cameraRig) {
     // On final for runway 09, gear down, the strip filling the view.
     // A slow approach: 45 m/s, 45 m up, just past the threshold — posed over
     // the flat bowl (ground here really is 55 m; west of it the valley floor
-    // rises and a lower pose would start underground).
-    state.pos.set(WORLD.airfield.x - 340, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
+    // rises and a lower pose would start underground). The autopilot holds
+    // 45 m/s on the throttle, so the touchdown is gentle and the rollout
+    // fits on the strip.
+    state.pos.set(WORLD.airfield.x - 300, WORLD.airfieldElevation + 45, WORLD.airfield.z + 8);
     state.heading = Math.PI / 2;
-    state.pitch = -0.07;
+    state.pitch = -0.085;
     state.roll = 0;
     state.speed = 45;
-    state.vel.set(45, -3.2, 0);
+    state.vel.set(45, -3.8, 0);
     state.throttle = 0.3;
     state.gearDown = true;
     state.flapTarget = 1;
@@ -59,7 +61,8 @@ export function poseScene(scene, mission, cameraRig) {
     state.fuel = 64;
     autopilot.active = true;
     autopilot.targetHeading = Math.PI / 2;
-    autopilot.targetPitch = -0.07;
+    autopilot.targetPitch = -0.085;
+    autopilot.targetSpeed = 45;
   } else if (scene === 'cockpit') {
     // Cockpit view, level over the river with a gate ahead.
     state.pos.set(-420, heightAt(-420, -1050) + 110, -1050);
@@ -92,11 +95,15 @@ export function autopilotControls(autopilot, state) {
   // Heading must increase to close a positive error, which is a left turn:
   // bank left (negative roll).
   const rollTarget = THREE.MathUtils.clamp(-headingErr * 1.2, -0.5, 0.5);
+  // Hold the approach speed when one is set, so the touchdown stays gentle.
+  const throttle = autopilot.targetSpeed
+    ? THREE.MathUtils.clamp(0.3 + (autopilot.targetSpeed - state.speed) * 0.04, 0, 0.6)
+    : state.throttle;
   return {
     elevator: THREE.MathUtils.clamp((autopilot.targetPitch - state.pitch) * 3, -0.4, 0.4),
     aileron: THREE.MathUtils.clamp((rollTarget - state.roll) * 2.5, -0.5, 0.5),
     rudder: 0,
-    throttle: state.throttle,
+    throttle,
     brake: state.onGround,
   };
 }
